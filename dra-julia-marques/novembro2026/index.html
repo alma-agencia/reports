@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório Dra. Júlia Marques — Novembro 2026</title>
+<style>
+  :root{--orange:#FF6B00;--orange-light:#FF8C3A;--orange-pale:#FFF0E6;--dark:#1a1a1a;--gray:#6b7280;--light:#f9fafb;--white:#fff;--border:#e5e7eb;--green:#16a34a;--red:#dc2626;--amber:#d97706;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:#fff;}
+  body{overflow:hidden;}
+  #slides{position:relative;width:100%;height:100vh;overflow:hidden;}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;padding:48px 64px 80px;opacity:0;pointer-events:none;transition:opacity .4s ease;overflow-y:auto;}
+  .slide.active{opacity:1;pointer-events:all;}
+  #progress-bar{position:fixed;top:0;left:0;height:3px;background:var(--orange);transition:width .4s ease;z-index:200;}
+  #nav{position:fixed;bottom:0;left:0;right:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--border);z-index:100;}
+  .nav-btn{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--border);background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--dark);font-size:16px;transition:all .2s;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+  .nav-btn:hover{border-color:var(--orange);color:var(--orange);background:var(--orange-pale);}
+  #nav-center{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;}
+  #slide-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--orange);}
+  #nav-track{display:flex;align-items:center;gap:5px;}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--border);cursor:pointer;transition:all .3s;}
+  .dot.active{background:var(--orange);transform:scale(1.6);width:14px;border-radius:3px;}
+  .cover-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;text-align:center;}
+  .cover-badge{background:var(--orange-pale);color:var(--orange);font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:6px 16px;border-radius:100px;margin-bottom:28px;}
+  .cover-title{font-size:52px;font-weight:800;color:var(--dark);line-height:1.1;margin-bottom:12px;}
+  .cover-sub{font-size:18px;color:var(--gray);margin-bottom:40px;}
+  .cover-meta{display:flex;gap:32px;justify-content:center;align-items:center;}
+  .cover-meta-item{text-align:center;}
+  .cover-meta-item .val{font-size:28px;font-weight:800;color:var(--orange);}
+  .cover-meta-item .lbl{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+  .cover-divider{width:1px;height:48px;background:var(--border);}
+  .slide-header{width:100%;margin-bottom:24px;flex-shrink:0;}
+  .slide-tag{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--orange);margin-bottom:6px;}
+  .slide-title{font-size:28px;font-weight:800;color:var(--dark);line-height:1.15;}
+  .slide-desc{font-size:14px;color:var(--gray);margin-top:6px;}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%;margin-bottom:20px;flex-shrink:0;}
+  .kpi-row-3{grid-template-columns:repeat(3,1fr);}
+  .kpi{background:white;border:1px solid var(--border);border-radius:10px;padding:16px 18px;position:relative;overflow:hidden;}
+  .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--orange);}
+  .kpi .k-label{font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--gray);margin-bottom:5px;}
+  .kpi .k-val{font-size:22px;font-weight:800;color:var(--dark);line-height:1;}
+  .kpi .k-sub{font-size:11px;color:var(--gray);margin-top:4px;}
+  .kpi .k-delta{font-size:11px;font-weight:600;margin-top:4px;}
+  .kpi .k-delta.up{color:var(--green);}
+  .kpi .k-delta.dn{color:var(--red);}
+  .tbl-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;position:relative;}
+  /* Tabelas nunca encolhem: o slide rola em vez de cortar a tabela */
+  .slide .tbl-wrap{flex-shrink:0;}
+  .tbl{width:100%;border-collapse:collapse;font-size:13px;}
+  .tbl th{background:var(--dark);color:white;padding:10px 12px;text-align:left;font-weight:600;font-size:12px;}
+  .tbl th:first-child{border-radius:6px 0 0 6px;}
+  .tbl th:last-child{border-radius:0 6px 6px 0;}
+  .tbl td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--dark);vertical-align:middle;}
+  .tbl tr:hover td{background:var(--orange-pale);}
+  .tbl tr:last-child td{border-bottom:none;}
+  .tbl .num{text-align:right;font-variant-numeric:tabular-nums;}
+  .tbl .total-row td{font-weight:700;background:var(--light);}
+  .tbl.compact td{padding:7px 10px;font-size:12px;}
+  .tbl.compact th{padding:8px 10px;font-size:11px;}
+  .th-sub{font-size:11px;color:var(--gray);}
+  .th-note{font-size:11px;color:var(--gray);margin-top:8px;}
+  .badge{display:inline-block;padding:2px 10px;border-radius:100px;font-size:11px;font-weight:600;white-space:nowrap;}
+  .badge.green{background:#dcfce7;color:var(--green);}
+  .badge.red{background:#fee2e2;color:var(--red);}
+  .badge.amber{background:#fef3c7;color:var(--amber);}
+  .badge.orange{background:var(--orange-pale);color:var(--orange);}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:100%;}
+  .insight-box{background:white;border:1px solid var(--border);border-left:4px solid var(--orange);border-radius:0 8px 8px 0;padding:14px 18px;margin-bottom:10px;}
+  .insight-box h4{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:4px;}
+  .insight-box p{font-size:13px;color:var(--gray);line-height:1.5;}
+  .insight-box.good{border-left-color:var(--green);}
+  .insight-box.warn{border-left-color:var(--amber);}
+  .insight-box.bad{border-left-color:var(--red);}
+  .notas{width:100%;background:var(--dark);border-radius:8px;padding:14px 18px;margin-top:16px;}
+  .notas .notas-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:6px;}
+  .notas p{font-size:12px;color:#9ca3af;line-height:1.6;}
+  .notas ol,.notas ul{padding-left:16px;margin-top:4px;}
+  .notas li{font-size:12px;color:#9ca3af;line-height:1.7;}
+  .compare-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-bottom:20px;}
+  .compare-col{border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+  .compare-col .cc-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--gray);margin-bottom:10px;}
+  .compare-col .cc-val{font-size:20px;font-weight:800;color:var(--dark);}
+  .compare-col .cc-label{font-size:11px;color:var(--gray);margin-top:2px;}
+  .compare-col.highlight{background:var(--orange-pale);border-color:var(--orange);}
+  .timeline{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+  .tl-item{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:white;}
+  .tl-item .tl-date{font-size:11px;font-weight:700;color:var(--orange);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px;}
+  .tl-item .tl-title{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:4px;}
+  .tl-item p{font-size:12px;color:var(--gray);line-height:1.5;}
+  .sec-title{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:12px;}
+  .slide > * { flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div id="progress-bar"></div>
+<div id="slides">
+
+  <!-- SLIDE 0: CAPA -->
+  <div class="slide active" data-label="Novembro 2026">
+    <div class="cover-wrap">
+      <div class="cover-badge">Google Ads · Novembro 2026 · Primeiro mês completo</div>
+      <div class="cover-title">Dra. Júlia Marques</div>
+      <div class="cover-sub">Cardiologista · Alpha Medical Center (Alphaville) · Salvador – BA</div>
+      <div class="cover-meta">
+        <div class="cover-meta-item"><div class="val">R$ 1.350,12</div><div class="lbl">Investido em novembro</div></div>
+        <div class="cover-divider"></div>
+        <div class="cover-meta-item"><div class="val">57</div><div class="lbl">Contatos gerados</div></div>
+        <div class="cover-divider"></div>
+        <div class="cover-meta-item"><div class="val">R$ 23,69</div><div class="lbl">Custo por contato</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 1: VISÃO GERAL -->
+  <div class="slide" data-label="Visão Geral">
+    <div class="slide-header">
+      <div class="slide-tag">01 · Novembro 2026</div>
+      <div class="slide-title">Volume multiplicado, custo por contato perto da meta</div>
+      <div class="slide-desc">Dados reais — Google Ads API, conta 299-262-6137, de 01 a 30/11/2026. Comparativo com outubro, que teve apenas 5 dias de veiculação (26 a 30/10) — por isso as variações de volume são grandes e o comparativo mais justo é o de custo e eficiência.</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="k-label">Investimento</div>
+        <div class="k-val">R$ 1.350,12</div>
+        <div class="k-sub">Teto mensal: R$ 1.800 (75,0% utilizado)</div>
+        <div class="k-delta">Outubro: R$ 130,71 (5 dias)</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Contatos (conversões)</div>
+        <div class="k-val">57</div>
+        <div class="k-sub">54 cliques no WhatsApp do site + 3 ligações qualificadas pelo Google</div>
+        <div class="k-delta up">↑ +470% vs outubro (10)</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Custo por contato</div>
+        <div class="k-val">R$ 23,69</div>
+        <div class="k-sub">Meta: R$ 20,00 por conversa</div>
+        <div class="k-delta dn">↓ 18,4% acima da meta · outubro: R$ 13,07</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">CTR</div>
+        <div class="k-val">6,23%</div>
+        <div class="k-sub">614 cliques em 9.849 impressões</div>
+        <div class="k-delta">Outubro: 8,27% · segue bem acima do benchmark de serviços locais (&gt;1,2%)</div>
+      </div>
+    </div>
+    <div class="kpi-row kpi-row-3">
+      <div class="kpi">
+        <div class="k-label">Cliques</div>
+        <div class="k-val">614</div>
+        <div class="k-sub">CPC médio: R$ 2,20 (outubro: R$ 2,25 · −2,2%)</div>
+        <div class="k-delta">93% do investimento e 56 dos 57 contatos vieram do celular</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Participação nos leilões (campanha principal)</div>
+        <div class="k-val">34,8%</div>
+        <div class="k-sub">57,0% das exibições possíveis perdidas por orçamento · 8,2% por classificação</div>
+        <div class="k-delta">Outubro: 31,6% · ainda há demanda sem atender</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Taxa clique → contato</div>
+        <div class="k-val">9,3%</div>
+        <div class="k-sub">57 contatos / 614 cliques (outubro: 17,2%)</div>
+        <div class="k-delta">Na reta final (25 a 30/11): 10,0%</div>
+      </div>
+    </div>
+    <div class="notas">
+      <div class="notas-title">Nota do Gestor</div>
+      <p>Novembro foi o primeiro mês inteiro da conta e o mês de ganhar escala: o investimento passou de R$ 130,71 para R$ 1.350,12 e os contatos de 10 para 57. A primeira semana (02 a 08/11) foi fraca — R$ 56 por contato, com a campanha restrita a dias úteis e horário comercial. A partir de 09/11, com a agenda aberta todos os dias, a verba elevada em etapas (R$ 25 → R$ 50 por dia na campanha principal) e as buscas por exames negativadas, o custo caiu para a faixa de R$ 21 a R$ 24 por contato e se manteve aí até o fim do mês. Fechamos em R$ 23,69, ainda 18% acima da meta de R$ 20. O próximo passo é menos volume genérico e mais contato que vira consulta.</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: EVOLUÇÃO -->
+  <div class="slide" data-label="Evolução">
+    <div class="slide-header">
+      <div class="slide-tag">02 · Detalhamento</div>
+      <div class="slide-title">Semana a semana e dias atípicos</div>
+      <div class="slide-desc">O mês teve quatro fases, cada uma marcada por um ajuste de campanha. Dias sem veiculação: 01, 07 e 08/11 (agenda restrita a dias úteis até 09/11) e 22 e 23/11 (limite de gastos da conta atingido — ver abaixo).</div>
+    </div>
+    <div class="tbl-wrap" style="margin-bottom:20px;">
+      <table class="tbl">
+        <thead>
+          <tr><th>Período</th><th class="num">Invest.</th><th class="num">Impressões</th><th class="num">Cliques</th><th class="num">CTR</th><th class="num">CPC</th><th class="num">Contatos</th><th class="num">Custo/contato</th><th>Contexto</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>02 a 08/11</td><td class="num">R$ 168,45</td><td class="num">1.685</td><td class="num">89</td><td class="num">5,28%</td><td class="num">R$ 1,89</td><td class="num">3</td><td class="num">R$ 56,15</td><td><span class="badge red">Só dias úteis, 7h–18h</span></td></tr>
+          <tr><td>09 a 15/11</td><td class="num">R$ 337,62</td><td class="num">2.850</td><td class="num">156</td><td class="num">5,47%</td><td class="num">R$ 2,16</td><td class="num">16</td><td class="num">R$ 21,10</td><td><span class="badge green">Agenda aberta + verba maior</span></td></tr>
+          <tr><td>16 a 21/11</td><td class="num">R$ 366,17</td><td class="num">2.482</td><td class="num">166</td><td class="num">6,69%</td><td class="num">R$ 2,21</td><td class="num">17</td><td class="num">R$ 21,54</td><td><span class="badge green">Melhor semana em eficiência</span></td></tr>
+          <tr><td>22 a 24/11</td><td class="num">R$ 5,03</td><td class="num">88</td><td class="num">3</td><td class="num">3,41%</td><td class="num">R$ 1,68</td><td class="num">1</td><td class="num">—</td><td><span class="badge red">Limite da conta atingido</span></td></tr>
+          <tr><td>25 a 30/11</td><td class="num">R$ 472,85</td><td class="num">2.744</td><td class="num">200</td><td class="num">7,29%</td><td class="num">R$ 2,36</td><td class="num">20</td><td class="num">R$ 23,64</td><td><span class="badge amber">Novas palavras e lance por horário</span></td></tr>
+          <tr class="total-row"><td>Novembro</td><td class="num">R$ 1.350,12</td><td class="num">9.849</td><td class="num">614</td><td class="num">6,23%</td><td class="num">R$ 2,20</td><td class="num">57</td><td class="num">R$ 23,69</td><td><span class="badge amber">Meta R$ 20</span></td></tr>
+          <tr><td><span class="th-sub">Outubro (26 a 30/10)</span></td><td class="num">R$ 130,71</td><td class="num">701</td><td class="num">58</td><td class="num">8,27%</td><td class="num">R$ 2,25</td><td class="num">10</td><td class="num">R$ 13,07</td><td><span class="th-sub">5 dias de veiculação</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sec-title">Dias que fogem do padrão</div>
+    <div class="tbl-wrap" style="margin-bottom:20px;">
+      <table class="tbl compact">
+        <thead>
+          <tr><th>Dia</th><th class="num">Invest.</th><th class="num">Cliques</th><th class="num">Contatos</th><th>Leitura</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>02/11 (seg · Finados)</td><td class="num">R$ 9,46</td><td class="num">2</td><td class="num">0</td><td><span class="badge amber">Feriado: busca quase parada</span></td></tr>
+          <tr><td>15/11 (dom · Proclamação)</td><td class="num">R$ 41,86</td><td class="num">17</td><td class="num">1</td><td><span class="badge orange">Feriado em domingo, entrega normal</span></td></tr>
+          <tr><td>16/11 (seg)</td><td class="num">R$ 105,78</td><td class="num">43</td><td class="num">9</td><td><span class="badge green">Melhor dia do mês · R$ 11,75/contato</span></td></tr>
+          <tr><td>20/11 (sex · Consciência Negra)</td><td class="num">R$ 31,44</td><td class="num">13</td><td class="num">1</td><td><span class="badge amber">Feriado: metade do volume</span></td></tr>
+          <tr><td>22 e 23/11 (dom e seg)</td><td class="num">R$ 0,00</td><td class="num">0</td><td class="num">0</td><td><span class="badge red">Sem veiculação — limite de gastos da conta</span></td></tr>
+          <tr><td>24/11 (ter)</td><td class="num">R$ 5,03</td><td class="num">3</td><td class="num">1</td><td><span class="badge amber">Retomada só às 19h</span></td></tr>
+          <tr><td>27/11 (sex · Black Friday)</td><td class="num">R$ 98,57</td><td class="num">45</td><td class="num">3</td><td><span class="badge orange">Sem efeito: consulta não é compra por impulso</span></td></tr>
+          <tr><td>30/11 (seg)</td><td class="num">R$ 121,04</td><td class="num">45</td><td class="num">4</td><td><span class="badge green">Maior investimento do mês</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="two-col">
+      <div class="insight-box good">
+        <h4>✅ O que funcionou</h4>
+        <p>Abrir a agenda para todos os dias, das 6h às 22h, e aumentar a verba em etapas derrubou o custo por contato de R$ 56 para cerca de R$ 21 já na segunda semana e multiplicou por cinco os contatos por semana (de 3 para 16). Segunda-feira é o dia mais forte: de 09 a 30/11, R$ 16,41 por contato (16 contatos).</p>
+      </div>
+      <div class="insight-box warn">
+        <h4>⚠️ Pausa de 22 a 24/11</h4>
+        <p>No fim de 21/11 o gasto acumulado da conta desde a estreia chegou a R$ 1.002,95, o limite de gastos da conta na época. A veiculação parou por dois dias e meio e só voltou na noite de 24/11, depois que o limite foi ampliado para R$ 2.000. Foram cerca de R$ 150 de investimento e 6 a 7 contatos que deixaram de acontecer.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: CAMPANHAS E BUSCAS -->
+  <div class="slide" data-label="Campanhas e Buscas">
+    <div class="slide-header">
+      <div class="slide-tag">03 · Estrutura da Campanha</div>
+      <div class="slide-title">Por campanha, palavra-chave e termo de busca</div>
+      <div class="slide-desc">Três campanhas de Pesquisa no mês: a principal "Cardiologia-Salvador" (presencial, Salvador e Lauro de Freitas), a "Cardiologista-Online" (teleconsulta, toda a Bahia, desde 03/11) e a "Prevenção-Checkup" (teste aberto em 09/11 e pausado por falta de demanda).</div>
+    </div>
+
+    <div class="sec-title">Campanhas</div>
+    <div class="tbl-wrap" style="margin-bottom:20px;">
+      <table class="tbl compact">
+        <thead>
+          <tr><th>Campanha</th><th class="num">Invest.</th><th class="num">% verba</th><th class="num">Impr.</th><th class="num">Cliques</th><th class="num">CTR</th><th class="num">Contatos</th><th class="num">Custo/contato</th><th class="num">Perda por orçamento</th><th class="num">Perda por classificação</th><th>Status vs meta</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Cardiologia-Salvador (presencial)</td><td class="num">R$ 1.190,73</td><td class="num">88,2%</td><td class="num">9.531</td><td class="num">582</td><td class="num">6,11%</td><td class="num">45</td><td class="num">R$ 26,46</td><td class="num">57,0%</td><td class="num">8,2%</td><td><span class="badge amber">32% acima da meta</span></td></tr>
+          <tr><td>Cardiologista-Online (teleconsulta)</td><td class="num">R$ 155,13</td><td class="num">11,5%</td><td class="num">282</td><td class="num">30</td><td class="num">10,64%</td><td class="num">12</td><td class="num">R$ 12,93</td><td class="num">7,3%</td><td class="num">41,0%</td><td><span class="badge green">Melhor custo do mês</span></td></tr>
+          <tr><td>Prevenção-Checkup (pausada)</td><td class="num">R$ 4,26</td><td class="num">0,3%</td><td class="num">36</td><td class="num">2</td><td class="num">5,56%</td><td class="num">0</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td><span class="badge orange">Sem demanda</span></td></tr>
+          <tr class="total-row"><td>Total</td><td class="num">R$ 1.350,12</td><td class="num">100%</td><td class="num">9.849</td><td class="num">614</td><td class="num">6,23%</td><td class="num">57</td><td class="num">R$ 23,69</td><td></td><td></td><td><span class="badge amber">Meta R$ 20</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-title">Grupos de anúncios da campanha principal</div>
+    <div class="tbl-wrap" style="margin-bottom:20px;">
+      <table class="tbl compact">
+        <thead>
+          <tr><th>Grupo</th><th class="num">Invest.</th><th class="num">Impr.</th><th class="num">Cliques</th><th class="num">Contatos</th><th class="num">Custo/contato</th><th>Leitura</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>G1 Cardiologista Salvador-Alphaville</td><td class="num">R$ 938,75</td><td class="num">7.328</td><td class="num">452</td><td class="num">38,5</td><td class="num">R$ 24,38</td><td><span class="badge amber">Volume principal</span></td></tr>
+          <tr><td>G2 Cardiologista Particular</td><td class="num">R$ 179,33</td><td class="num">1.198</td><td class="num">82</td><td class="num">5,5</td><td class="num">R$ 32,61</td><td><span class="badge orange">Ampliado em 23/11 (agendar, marcar, particular)</span></td></tr>
+          <tr><td>G4 Check-up e Prevenção</td><td class="num">R$ 72,65</td><td class="num">1.005</td><td class="num">48</td><td class="num">1</td><td class="num">R$ 72,65</td><td><span class="badge red">Atraía busca por exames · pausado 09/11</span></td></tr>
+        </tbody>
+      </table>
+      <div class="th-note">Contatos fracionados: quando uma conversão é atribuída a mais de um clique, o Google divide o crédito entre os grupos.</div>
+    </div>
+
+    <div class="sec-title">Palavras-chave com maior investimento</div>
+    <div class="tbl-wrap" style="margin-bottom:20px;">
+      <table class="tbl compact">
+        <thead>
+          <tr><th>Palavra-chave</th><th>Correspondência</th><th>Campanha</th><th class="num">Invest.</th><th class="num">% verba</th><th class="num">Cliques</th><th class="num">Contatos</th><th class="num">Custo/contato</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>cardiologista salvador</td><td>frase</td><td>Principal</td><td class="num">R$ 620,22</td><td class="num">45,9%</td><td class="num">289</td><td class="num">14</td><td class="num">R$ 44,30</td></tr>
+          <tr><td>agendar consulta cardiologista</td><td>frase</td><td>Principal · G2</td><td class="num">R$ 121,89</td><td class="num">9,0%</td><td class="num">53</td><td class="num">4</td><td class="num">R$ 30,47</td></tr>
+          <tr><td>cardiologista salvador</td><td>exata</td><td>Principal</td><td class="num">R$ 105,72</td><td class="num">7,8%</td><td class="num">55</td><td class="num">6,5</td><td class="num">R$ 16,26</td></tr>
+          <tr><td>cardiologista online</td><td>frase</td><td>Online</td><td class="num">R$ 80,27</td><td class="num">5,9%</td><td class="num">15</td><td class="num">6</td><td class="num">R$ 13,38</td></tr>
+          <tr><td>avaliação cardiológica</td><td>frase</td><td>Principal · G4</td><td class="num">R$ 59,92</td><td class="num">4,4%</td><td class="num">39</td><td class="num">1</td><td class="num">R$ 59,92</td></tr>
+          <tr><td>cardiologista pituba</td><td>frase</td><td>Principal</td><td class="num">R$ 49,33</td><td class="num">3,7%</td><td class="num">26</td><td class="num">4</td><td class="num">R$ 12,33</td></tr>
+          <tr><td>cardiologista em salvador</td><td>exata</td><td>Principal</td><td class="num">R$ 37,08</td><td class="num">2,7%</td><td class="num">17</td><td class="num">3</td><td class="num">R$ 12,36</td></tr>
+          <tr><td>cardiologistas em salvador</td><td>exata</td><td>Principal</td><td class="num">R$ 36,87</td><td class="num">2,7%</td><td class="num">15</td><td class="num">2</td><td class="num">R$ 18,44</td></tr>
+          <tr><td>cardiologista telemedicina</td><td>frase</td><td>Online</td><td class="num">R$ 32,93</td><td class="num">2,4%</td><td class="num">6</td><td class="num">2</td><td class="num">R$ 16,47</td></tr>
+          <tr><td>cardiologista perto de mim</td><td>exata</td><td>Principal</td><td class="num">R$ 32,83</td><td class="num">2,4%</td><td class="num">17</td><td class="num">2</td><td class="num">R$ 16,42</td></tr>
+        </tbody>
+      </table>
+      <div class="th-note">As 10 palavras acima somam R$ 1.177,06 (87,2% do investimento) e 44,5 contatos.</div>
+    </div>
+
+    <div class="sec-title">Termos de busca com maior investimento (o que as pessoas digitaram no Google)</div>
+    <div class="tbl-wrap" style="margin-bottom:16px;">
+      <table class="tbl compact">
+        <thead>
+          <tr><th>Termo de busca</th><th>Campanha</th><th class="num">Invest.</th><th class="num">Cliques</th><th class="num">Contatos</th><th>Leitura</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>cardiologista salvador</td><td>Principal</td><td class="num">R$ 93,24</td><td class="num">49</td><td class="num">5</td><td><span class="badge green">Busca direta</span></td></tr>
+          <tr><td>cardiologista online</td><td>Online</td><td class="num">R$ 40,30</td><td class="num">7</td><td class="num">3</td><td><span class="badge green">Busca direta</span></td></tr>
+          <tr><td>cardiologista em salvador</td><td>Principal</td><td class="num">R$ 28,50</td><td class="num">14</td><td class="num">2</td><td><span class="badge green">Busca direta</span></td></tr>
+          <tr><td>pro cardiaco salvador</td><td>Principal</td><td class="num">R$ 18,15</td><td class="num">9</td><td class="num">1</td><td><span class="badge red">Outra instituição — negativado em 23/11</span></td></tr>
+          <tr><td>telecardio</td><td>Online</td><td class="num">R$ 17,23</td><td class="num">3</td><td class="num">0</td><td><span class="badge red">Outra empresa — negativado em 23/11</span></td></tr>
+          <tr><td>cardiologista</td><td>Principal</td><td class="num">R$ 13,82</td><td class="num">7</td><td class="num">1</td><td><span class="badge amber">Genérico</span></td></tr>
+          <tr><td>dr andre cardiologista</td><td>Principal</td><td class="num">R$ 13,60</td><td class="num">4</td><td class="num">0</td><td><span class="badge red">Nome de outro médico</span></td></tr>
+          <tr><td>clínica de cardiologia em salvador</td><td>Principal</td><td class="num">R$ 10,01</td><td class="num">3</td><td class="num">1</td><td><span class="badge green">Busca direta</span></td></tr>
+          <tr><td>cardiologista telemedicina</td><td>Online</td><td class="num">R$ 9,70</td><td class="num">2</td><td class="num">2</td><td><span class="badge green">Busca direta</span></td></tr>
+          <tr><td>clinica do coração salvador</td><td>Principal</td><td class="num">R$ 8,98</td><td class="num">4</td><td class="num">0</td><td><span class="badge amber">Pode ser nome de clínica</span></td></tr>
+        </tbody>
+      </table>
+      <div class="th-note">O relatório de termos do Google detalha R$ 516,48 (38,3% do investimento), 228 cliques e 27 contatos; o restante vem de buscas que o Google não abre por volume baixo.</div>
+    </div>
+
+    <div class="two-col">
+      <div class="insight-box good">
+        <h4>✅ Onde o contato sai mais barato</h4>
+        <p><b>Teleconsulta:</b> a campanha Online fez 12 contatos a R$ 12,93, com CTR de 10,6% — o melhor custo da conta. <b>Correspondência exata e bairros:</b> "cardiologista salvador" exata (R$ 16,26), "cardiologista em salvador" exata (R$ 12,36) e "cardiologista pituba" (R$ 12,33) ficam abaixo da meta.</p>
+      </div>
+      <div class="insight-box warn">
+        <h4>⚠️ Onde o custo sobe</h4>
+        <p>A mesma palavra "cardiologista salvador" em correspondência de frase levou 45,9% do investimento a R$ 44,30 por contato, mais que o dobro da meta: ela casa com buscas pelo nome de outros médicos e clínicas. A Online perde 41% das exibições por classificação (lance baixo), não por verba — há espaço para crescer onde o custo é menor.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: DIAGNÓSTICO -->
+  <div class="slide" data-label="Diagnóstico">
+    <div class="slide-header">
+      <div class="slide-tag">04 · Diagnóstico</div>
+      <div class="slide-title">O que foi feito em novembro e o que ainda precisa melhorar</div>
+    </div>
+
+    <div class="sec-title">Linha do tempo</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">03/11</div>
+        <div class="tl-title">Recuperar volume</div>
+        <p>Frase reaberta com variantes por bairro (Pituba, Itaigara, Patamares, Imbuí e outros), grupo de prevenção, campanha de teleconsulta para a Bahia e Perfil da Empresa vinculado à conta.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">09 e 10/11</div>
+        <div class="tl-title">Agenda aberta e mais verba</div>
+        <p>Veiculação todos os dias, das 6h às 22h; 11 negativas de exames (ecocardiograma, holter, ergométrico); verba da principal de R$ 25 para R$ 30 e R$ 36/dia; teto mensal de R$ 1.000 para R$ 1.800.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">Até 23/11</div>
+        <div class="tl-title">Escala controlada</div>
+        <p>Verba da principal elevada até R$ 50/dia (Online R$ 8/dia). Custo por contato estável entre R$ 21 e R$ 22 nas semanas de 09 a 21/11.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">23/11</div>
+        <div class="tl-title">Foco em quem quer agendar</div>
+        <p>28 negativas de nomes de médicos, clínicas e empresas; 12 palavras de intenção de agendamento (agendar, marcar, para hoje, risco cirúrgico); lance +60% em horário comercial e −40% fora dele.</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="sec-title">✅ O que funcionou</div>
+        <div class="insight-box good">
+          <h4>Escala sem perder eficiência</h4>
+          <p>O investimento semanal saiu de R$ 168 para R$ 473 e o custo por contato caiu de R$ 56 para a faixa de R$ 21 a R$ 24. Mesmo com volume dez vezes maior que em outubro, o clique médio ficou mais barato (R$ 2,20 contra R$ 2,25).</p>
+        </div>
+        <div class="insight-box good">
+          <h4>Teleconsulta como segundo canal</h4>
+          <p>A campanha Online começou do zero em 03/11 e terminou o mês com 12 contatos a R$ 12,93 — 35% abaixo da meta. É também a resposta para quem acha o consultório distante.</p>
+        </div>
+        <div class="insight-box good">
+          <h4>CTR alto o mês inteiro</h4>
+          <p>6,23% no mês e 7,29% na última semana, cinco vezes o benchmark de serviços locais. Os anúncios com CRM e RQE seguem aprovados e chamando atenção.</p>
+        </div>
+      </div>
+      <div>
+        <div class="sec-title">⚠️ O que ajustar</div>
+        <div class="insight-box bad">
+          <h4>Contato ainda não vira consulta</h4>
+          <p>Pelo retorno da recepção até 23/11, há procura por valor, localização e horários e alguns pacientes chegam a agendar, mas desistem ou cancelam antes da consulta — as objeções citadas são distância e comparação de preço. Os 57 contatos do relatório são cliques no botão de WhatsApp e ligações, não consultas confirmadas.</p>
+        </div>
+        <div class="insight-box warn">
+          <h4>Busca genérica ainda pesa no custo</h4>
+          <p>A frase "cardiologista salvador" responde por quase metade do investimento a R$ 44 por contato. As negativas de 23/11 cortaram os nomes mais frequentes, mas ainda aparecem buscas por outros médicos (por exemplo, "dr andre cardiologista").</p>
+        </div>
+        <div class="insight-box warn">
+          <h4>Limite de gastos da conta</h4>
+          <p>A pausa de 22 a 24/11 aconteceu porque a conta atingiu o limite de gastos configurado. O limite atual é de R$ 2.000 acumulados; com R$ 1.546 já consumidos até 02/12, o saldo cobre cerca de 8 dias no ritmo atual (R$ 58/dia) — precisa ser ampliado antes de ~09/12 para não repetir a interrupção.</p>
+        </div>
+        <div class="insight-box">
+          <h4>Resultado comercial de novembro</h4>
+          <p>Em consolidação — será incorporado em uma atualização deste relatório, assim que tivermos o número de consultas agendadas e realizadas a partir dos contatos do Google.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: PLANO DE AÇÃO DEZEMBRO -->
+  <div class="slide" data-label="Plano de Ação">
+    <div class="slide-header">
+      <div class="slide-tag">05 · Próximos Passos</div>
+      <div class="slide-title">Plano de ação — Dezembro 2026</div>
+      <div class="slide-desc">Dezembro tem demanda menor na segunda quinzena (festas de fim de ano e recesso). A verba atual (R$ 50 + R$ 8 por dia) projeta cerca de R$ 1.800 no mês, no teto; a prioridade é concentrar o investimento nas três primeiras semanas e nas buscas que já convertem abaixo da meta.</div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="sec-title">Na campanha</div>
+        <div class="insight-box" style="border-left-color:var(--orange);">
+          <h4>1. Garantir a veiculação contínua</h4>
+          <p>Ampliar o limite de gastos da conta antes de ~09/12, para cobrir dezembro inteiro e evitar nova pausa como a de 22 a 24/11.</p>
+        </div>
+        <div class="insight-box" style="border-left-color:var(--orange);">
+          <h4>2. Tirar peso da busca genérica</h4>
+          <p>Reduzir o lance da frase "cardiologista salvador" (R$ 44 por contato) e deslocar verba para as versões exatas e de bairro, que convertem entre R$ 12 e R$ 18. Seguir negativando nomes de outros médicos e clínicas a cada revisão de termos.</p>
+        </div>
+        <div class="insight-box" style="border-left-color:var(--orange);">
+          <h4>3. Crescer na teleconsulta</h4>
+          <p>Subir o lance da campanha Online, que perde 41% das exibições por classificação e tem o menor custo da conta (R$ 12,93). Se mantiver o custo, passar parte da verba da principal para ela.</p>
+        </div>
+        <div class="insight-box" style="border-left-color:var(--orange);">
+          <h4>4. Medir o efeito dos ajustes de 23/11</h4>
+          <p>Leituras em ~06 e ~20/12 das 12 palavras de agendamento e do lance por horário (base: R$ 23,64 por contato em 25 a 30/11). Com mais de 50 contatos no histórico, avaliar a troca para lance automático por conversão, desde que a conversão medida reflita interesse real.</p>
+        </div>
+      </div>
+      <div>
+        <div class="sec-title">Fora da campanha (depende da clínica)</div>
+        <div class="insight-box warn">
+          <h4>5. Primeira resposta que já qualifica</h4>
+          <p>Responder rápido dentro do horário e, já na primeira mensagem, informar que o atendimento é particular, o valor da consulta, o endereço no Alpha Medical Center e a opção de teleconsulta para quem acha o local distante.</p>
+        </div>
+        <div class="insight-box warn">
+          <h4>6. Registro de cada contato</h4>
+          <p>Para cada pessoa que chega pelo Google: bairro, o que perguntou, se agendou, se compareceu e, se desistiu, por quê. É o que permite medir custo por consulta e decidir raio de alcance e lances por região.</p>
+        </div>
+        <div class="insight-box warn">
+          <h4>7. Botões do site com o link do Google</h4>
+          <p>Trocar os botões que ainda usam o link antigo de WhatsApp pelo link com a mensagem "vim pelo Google", para identificarmos com segurança a origem de cada conversa.</p>
+        </div>
+        <div class="insight-box good">
+          <h4>8. Confirmação de agenda</h4>
+          <p>Lembrete na véspera e reconfirmação no dia, oferecendo remarcação ou teleconsulta em vez de cancelamento — é onde hoje se perde parte dos agendamentos.</p>
+        </div>
+      </div>
+    </div>
+    <div class="notas">
+      <div class="notas-title">Nota do Gestor</div>
+      <p>Novembro entregou o que faltava em outubro — volume: R$ 1.350,12 investidos, 614 cliques e 57 contatos a R$ 23,69, perto da meta de R$ 20, com a teleconsulta surgindo como o canal mais eficiente (R$ 12,93). O mês teve uma interrupção evitável (22 a 24/11, limite de gastos da conta) que custou cerca de 6 contatos. Para dezembro, o trabalho é duplo: na campanha, garantir a veiculação contínua e concentrar a verba nas buscas exatas, de bairro e de teleconsulta; fora dela, transformar contato em consulta com uma primeira resposta clara, confirmação de agenda e o registro de cada paciente — é esse dado que vai mostrar o retorno real do investimento.</p>
+    </div>
+  </div>
+
+</div>
+<div id="nav">
+  <button class="nav-btn" id="btn-prev">&#8592;</button>
+  <div id="nav-center"><div id="slide-label"></div><div id="nav-track"></div></div>
+  <button class="nav-btn" id="btn-next">&#8594;</button>
+</div>
+<script>
+  const slides=document.querySelectorAll('.slide'),slideLabels=Array.from(slides).map(s=>s.dataset.label||''),total=slides.length;
+  let cur=0;
+  const track=document.getElementById('nav-track'),slideLabel=document.getElementById('slide-label'),pb=document.getElementById('progress-bar');
+  slideLabels.forEach((_,i)=>{const d=document.createElement('div');d.className='dot'+(i===0?' active':'');d.addEventListener('click',()=>go(i));track.appendChild(d);});
+  function go(n){slides[cur].classList.remove('active');track.children[cur].classList.remove('active');cur=(n+total)%total;slides[cur].classList.add('active');track.children[cur].classList.add('active');slideLabel.textContent=slideLabels[cur];pb.style.width=((cur+1)/total*100)+'%';}
+  document.getElementById('btn-prev').addEventListener('click',()=>go(cur-1));
+  document.getElementById('btn-next').addEventListener('click',()=>go(cur+1));
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown')go(cur+1);if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(cur-1);});
+  let tx=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;});document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)go(dx<0?cur+1:cur-1);});
+  go(0);
+</script>
+</body>
+</html>

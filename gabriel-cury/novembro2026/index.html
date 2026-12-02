@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório Dr. Gabriel Cury — Novembro 2026</title>
+<style>
+  :root{--orange:#FF6B00;--orange-light:#FF8C3A;--orange-pale:#FFF0E6;--dark:#1a1a1a;--gray:#6b7280;--light:#f9fafb;--white:#fff;--border:#e5e7eb;--green:#16a34a;--red:#dc2626;--amber:#d97706;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;font-family:'Segoe UI',system-ui,sans-serif;background:#fff;}
+  body{overflow:hidden;}
+  #slides{position:relative;width:100%;height:100vh;overflow:hidden;}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;padding:48px 64px 80px;opacity:0;pointer-events:none;transition:opacity .4s ease;overflow-y:auto;}
+  .slide.active{opacity:1;pointer-events:all;}
+  #progress-bar{position:fixed;top:0;left:0;height:3px;background:var(--orange);transition:width .4s ease;z-index:200;}
+  #nav{position:fixed;bottom:0;left:0;right:0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--border);z-index:100;}
+  .nav-btn{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--border);background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--dark);font-size:16px;transition:all .2s;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+  .nav-btn:hover{border-color:var(--orange);color:var(--orange);background:var(--orange-pale);}
+  #nav-center{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;}
+  #slide-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--orange);}
+  #nav-track{display:flex;align-items:center;gap:5px;}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--border);cursor:pointer;transition:all .3s;}
+  .dot.active{background:var(--orange);transform:scale(1.6);width:14px;border-radius:3px;}
+  .cover-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;text-align:center;}
+  .cover-badge{background:var(--orange-pale);color:var(--orange);font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:6px 16px;border-radius:100px;margin-bottom:28px;}
+  .cover-title{font-size:52px;font-weight:800;color:var(--dark);line-height:1.1;margin-bottom:12px;}
+  .cover-sub{font-size:18px;color:var(--gray);margin-bottom:40px;}
+  .cover-meta{display:flex;gap:32px;justify-content:center;align-items:center;}
+  .cover-meta-item{text-align:center;}
+  .cover-meta-item .val{font-size:28px;font-weight:800;color:var(--orange);}
+  .cover-meta-item .lbl{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+  .cover-divider{width:1px;height:48px;background:var(--border);}
+  .slide-header{width:100%;margin-bottom:24px;flex-shrink:0;}
+  .slide-tag{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--orange);margin-bottom:6px;}
+  .slide-title{font-size:28px;font-weight:800;color:var(--dark);line-height:1.15;}
+  .slide-desc{font-size:14px;color:var(--gray);margin-top:6px;}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%;margin-bottom:20px;flex-shrink:0;}
+  .kpi-row-3{grid-template-columns:repeat(3,1fr);}
+  .kpi{background:white;border:1px solid var(--border);border-radius:10px;padding:16px 18px;position:relative;overflow:hidden;}
+  .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--orange);}
+  .kpi .k-label{font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--gray);margin-bottom:5px;}
+  .kpi .k-val{font-size:22px;font-weight:800;color:var(--dark);line-height:1;}
+  .kpi .k-sub{font-size:11px;color:var(--gray);margin-top:4px;}
+  .kpi .k-delta{font-size:11px;font-weight:600;margin-top:4px;}
+  .kpi .k-delta.up{color:var(--green);}
+  .kpi .k-delta.dn{color:var(--red);}
+  .tbl-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;position:relative;}
+  /* Tabelas nunca encolhem: o slide rola em vez de cortar a tabela */
+  .slide .tbl-wrap{flex-shrink:0;}
+  .tbl{width:100%;border-collapse:collapse;font-size:13px;}
+  .tbl th{background:var(--dark);color:white;padding:10px 12px;text-align:left;font-weight:600;font-size:12px;}
+  .tbl th:first-child{border-radius:6px 0 0 6px;}
+  .tbl th:last-child{border-radius:0 6px 6px 0;}
+  .tbl td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--dark);vertical-align:middle;}
+  .tbl tr:hover td{background:var(--orange-pale);}
+  .tbl tr:last-child td{border-bottom:none;}
+  .tbl .num{text-align:right;font-variant-numeric:tabular-nums;}
+  .tbl .total-row td{font-weight:700;background:var(--light);}
+  .tbl.compact td{padding:7px 10px;font-size:12px;}
+  .tbl.compact th{padding:8px 10px;font-size:11px;}
+  .th-sub{font-size:11px;color:var(--gray);}
+  .th-note{font-size:11px;color:var(--gray);margin-top:8px;}
+  .badge{display:inline-block;padding:2px 10px;border-radius:100px;font-size:11px;font-weight:600;white-space:nowrap;}
+  .badge.green{background:#dcfce7;color:var(--green);}
+  .badge.red{background:#fee2e2;color:var(--red);}
+  .badge.amber{background:#fef3c7;color:var(--amber);}
+  .badge.orange{background:var(--orange-pale);color:var(--orange);}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:100%;}
+  .insight-box{background:white;border:1px solid var(--border);border-left:4px solid var(--orange);border-radius:0 8px 8px 0;padding:14px 18px;margin-bottom:10px;}
+  .insight-box h4{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:4px;}
+  .insight-box p{font-size:13px;color:var(--gray);line-height:1.5;}
+  .insight-box.good{border-left-color:var(--green);}
+  .insight-box.warn{border-left-color:var(--amber);}
+  .insight-box.bad{border-left-color:var(--red);}
+  .notas{width:100%;background:var(--dark);border-radius:8px;padding:14px 18px;margin-top:16px;}
+  .notas .notas-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:6px;}
+  .notas p{font-size:12px;color:#9ca3af;line-height:1.6;}
+  .notas ol,.notas ul{padding-left:16px;margin-top:4px;}
+  .notas li{font-size:12px;color:#9ca3af;line-height:1.7;}
+  .compare-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-bottom:20px;}
+  .compare-col{border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+  .compare-col .cc-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--gray);margin-bottom:10px;}
+  .compare-col .cc-val{font-size:20px;font-weight:800;color:var(--dark);}
+  .compare-col .cc-label{font-size:11px;color:var(--gray);margin-top:2px;}
+  .compare-col.highlight{background:var(--orange-pale);border-color:var(--orange);}
+  .timeline{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+  .tl-item{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:white;}
+  .tl-item .tl-date{font-size:11px;font-weight:700;color:var(--orange);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px;}
+  .tl-item .tl-title{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:4px;}
+  .tl-item p{font-size:12px;color:var(--gray);line-height:1.5;}
+  .sec-title{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:12px;}
+  .slide > * { flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div id="progress-bar"></div>
+<div id="slides">
+
+  <!-- SLIDE 0: CAPA -->
+  <div class="slide active" data-label="Novembro 2026">
+    <div class="cover-wrap">
+      <div class="cover-badge">Google Ads · Novembro 2026</div>
+      <div class="cover-title">Dr. Gabriel Cury</div>
+      <div class="cover-sub">Ortopedista e Traumatologista · Goiânia – GO</div>
+      <div class="cover-meta">
+        <div class="cover-meta-item"><div class="val">R$ 4.344,35</div><div class="lbl">Investido</div></div>
+        <div class="cover-divider"></div>
+        <div class="cover-meta-item"><div class="val">260</div><div class="lbl">Contatos gerados</div></div>
+        <div class="cover-divider"></div>
+        <div class="cover-meta-item"><div class="val">R$ 16,71</div><div class="lbl">CPA médio</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 1: VISÃO GERAL -->
+  <div class="slide" data-label="Visão Geral">
+    <div class="slide-header">
+      <div class="slide-tag">01 · Novembro 2026</div>
+      <div class="slide-title">Visão Geral do Mês</div>
+      <div class="slide-desc">Dados reais — Google Ads API, campanha "*[mp] [Search] [Leads] Ortopedista" (única campanha ativa da conta). Mês completo de veiculação: 30 de 30 dias no ar.</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="k-label">Investimento</div>
+        <div class="k-val">R$ 4.344,35</div>
+        <div class="k-sub">Teto mensal: R$ 2.500 (173,8% utilizado)</div>
+        <div class="k-delta dn">↑ +141,4% vs Outubro (R$ 1.799,61)</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Contatos (conversões)</div>
+        <div class="k-val">260</div>
+        <div class="k-sub">256 cliques no Botão Agendar + 4 ligações pelo anúncio</div>
+        <div class="k-delta up">↑ +58,5% vs Outubro (164)</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">CPA médio</div>
+        <div class="k-val">R$ 16,71</div>
+        <div class="k-sub">Meta: R$ 12,00 · 01–09/11: R$ 8,55</div>
+        <div class="k-delta dn">↑ 52,3% mais caro que Outubro (R$ 10,97)</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">CTR</div>
+        <div class="k-val">5,82%</div>
+        <div class="k-sub">Benchmark serviços locais: &gt;1,2%</div>
+        <div class="k-delta dn">↓ -2,97 p.p. vs Outubro (8,79%)</div>
+      </div>
+    </div>
+    <div class="kpi-row kpi-row-3">
+      <div class="kpi">
+        <div class="k-label">Cliques</div>
+        <div class="k-val">1.170</div>
+        <div class="k-sub">CPC médio: R$ 3,71 (Outubro: R$ 2,99)</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Impressões</div>
+        <div class="k-val">20.094</div>
+        <div class="k-sub">+193,8% vs Outubro — participação nos leilões subiu de 12,9% para 24,2%</div>
+      </div>
+      <div class="kpi">
+        <div class="k-label">Taxa clique → contato</div>
+        <div class="k-val">22,2%</div>
+        <div class="k-sub">260 contatos / 1.170 cliques (Outubro: 27,3%)</div>
+      </div>
+    </div>
+    <div class="notas">
+      <div class="notas-title">Nota do Gestor</div>
+      <p>Novembro teve dois momentos bem distintos. De 01 a 09/11, com orçamento de R$ 75 a R$ 100 por dia, a campanha manteve o padrão de Outubro: 94 contatos a R$ 8,55 cada, o melhor custo da conta em 2026. Em 10/11 a campanha passou a operar com CPA alvo de R$ 10,81 e orçamento diário de R$ 180. A partir daí o investimento quase dobrou (R$ 168,59/dia), o volume de exibições triplicou, mas boa parte desse tráfego adicional veio de buscas mais genéricas, e o custo por contato subiu para R$ 21,33 entre 10 e 30/11. Resultado: 260 contatos no mês (+58,5%), com investimento de R$ 4.344,35 — R$ 1.844,35 acima do teto planejado de R$ 2.500. A primeira ação de dezembro é trazer o orçamento de volta ao teto.</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: COMPARATIVO NOV x OUT -->
+  <div class="slide" data-label="Comparativo">
+    <div class="slide-header">
+      <div class="slide-tag">02 · Comparativo Mensal</div>
+      <div class="slide-title">Novembro vs Outubro 2026</div>
+      <div class="slide-desc">Mesma campanha, mesma conta — variação mês a mês, com Novembro separado antes e depois da mudança de 10/11</div>
+    </div>
+    <div class="tbl-wrap" style="margin-bottom:20px;">
+      <table class="tbl">
+        <thead>
+          <tr><th>Métrica</th><th class="num">Outubro</th><th class="num">Novembro</th><th class="num">Δ%</th><th class="num">Nov 01–09</th><th class="num">Nov 10–30</th><th>Leitura</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Investimento</td><td class="num">R$ 1.799,61</td><td class="num">R$ 4.344,35</td><td class="num">+141,4%</td><td class="num">R$ 803,91</td><td class="num">R$ 3.540,44</td><td><span class="badge red">Acima do teto (173,8%)</span></td></tr>
+          <tr><td>Contatos (conversões)</td><td class="num">164</td><td class="num">260</td><td class="num">+58,5%</td><td class="num">94</td><td class="num">166</td><td><span class="badge green">Maior volume desde janeiro</span></td></tr>
+          <tr><td>CPA médio</td><td class="num">R$ 10,97</td><td class="num">R$ 16,71</td><td class="num">+52,3%</td><td class="num">R$ 8,55</td><td class="num">R$ 21,33</td><td><span class="badge red">Acima da meta (R$ 12)</span></td></tr>
+          <tr><td>CTR</td><td class="num">8,79%</td><td class="num">5,82%</td><td class="num">-2,97 p.p.</td><td class="num">10,11%</td><td class="num">5,15%</td><td><span class="badge amber">Tráfego mais amplo</span></td></tr>
+          <tr><td>CPC médio</td><td class="num">R$ 2,99</td><td class="num">R$ 3,71</td><td class="num">+24,2%</td><td class="num">R$ 2,92</td><td class="num">R$ 3,96</td><td><span class="badge amber">Clique mais caro</span></td></tr>
+          <tr><td>Cliques</td><td class="num">601</td><td class="num">1.170</td><td class="num">+94,7%</td><td class="num">275</td><td class="num">895</td><td><span class="badge green">Quase dobrou</span></td></tr>
+          <tr><td>Impressões</td><td class="num">6.839</td><td class="num">20.094</td><td class="num">+193,8%</td><td class="num">2.721</td><td class="num">17.373</td><td><span class="badge green">Triplicou</span></td></tr>
+          <tr><td>Taxa clique → contato</td><td class="num">27,3%</td><td class="num">22,2%</td><td class="num">-5,1 p.p.</td><td class="num">34,2%</td><td class="num">18,5%</td><td><span class="badge amber">Caiu após 10/11</span></td></tr>
+          <tr><td>Participação nos leilões (impression share)</td><td class="num">12,9%</td><td class="num">24,2%</td><td class="num">+11,3 p.p.</td><td class="num">—</td><td class="num">—</td><td><span class="badge green">Quase dobrou</span></td></tr>
+          <tr><td>Perda de exibição por orçamento</td><td class="num">22,6%</td><td class="num">4,1%</td><td class="num">-18,5 p.p.</td><td class="num">—</td><td class="num">—</td><td><span class="badge orange">Orçamento deixou de limitar</span></td></tr>
+          <tr><td>Perda de exibição por classificação</td><td class="num">64,5%</td><td class="num">71,6%</td><td class="num">+7,1 p.p.</td><td class="num">—</td><td class="num">—</td><td><span class="badge amber">Qualidade ainda limita</span></td></tr>
+          <tr><td>Dias de veiculação</td><td class="num">18</td><td class="num">30</td><td class="num">+12 dias</td><td class="num">9</td><td class="num">21</td><td><span class="badge green">Mês completo</span></td></tr>
+          <tr><td>Contatos por dia</td><td class="num">9,1</td><td class="num">8,7</td><td class="num">-4,8%</td><td class="num">10,4</td><td class="num">7,9</td><td><span class="badge amber">Estável</span></td></tr>
+          <tr><td>Investimento médio por dia</td><td class="num">R$ 99,98</td><td class="num">R$ 144,81</td><td class="num">+44,8%</td><td class="num">R$ 89,32</td><td class="num">R$ 168,59</td><td><span class="badge red">Orçamento diário R$ 180 desde 10/11</span></td></tr>
+          <tr><td><strong>Pacientes fechados / Receita / ROI</strong></td><td class="num">em consolidação</td><td class="num"><strong>em consolidação</strong></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td><span class="badge orange">Será incorporado em atualização</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="two-col">
+      <div class="insight-box good">
+        <h4>✅ Mais exibições, mais cliques e mais contatos</h4>
+        <p>Com o mês completo no ar e mais orçamento, a campanha apareceu em 24,2% das buscas possíveis (12,9% em Outubro) e praticamente deixou de perder exibições por falta de verba (4,1%). Foram 260 contatos, o maior volume mensal da conta desde janeiro.</p>
+      </div>
+      <div class="insight-box bad">
+        <h4>⚠️ Custo por contato acima da meta e investimento acima do teto</h4>
+        <p>O volume extra saiu caro: entre 10 e 30/11 cada contato custou R$ 21,33, contra R$ 8,55 nos primeiros 9 dias. Cada R$ 1 a mais investido rendeu menos contatos — o Google passou a disputar buscas mais genéricas, com menor intenção de agendamento.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: EVOLUÇÃO SEMANAL -->
+  <div class="slide" data-label="Evolução Semanal">
+    <div class="slide-header">
+      <div class="slide-tag">03 · Detalhamento</div>
+      <div class="slide-title">Evolução semana a semana</div>
+      <div class="slide-desc">A primeira semana repetiu o desempenho de Outubro; a partir de 10/11, o investimento diário subiu e o custo por contato acompanhou</div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="sec-title">Outubro — CPA abaixo de R$ 13 em todas as semanas</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Semana</th><th class="num">Contatos</th><th class="num">CPA</th><th class="num">CTR</th></tr></thead>
+            <tbody>
+              <tr><td>01–13/10</td><td class="num">—</td><td class="num">—</td><td class="num">sem veiculação</td></tr>
+              <tr><td>14–20/10</td><td class="num">55</td><td class="num">R$ 12,65</td><td class="num">7,60%</td></tr>
+              <tr><td>21–27/10</td><td class="num">78</td><td class="num">R$ 9,91</td><td class="num">10,55%</td></tr>
+              <tr><td>28–31/10</td><td class="num">31</td><td class="num">R$ 10,68</td><td class="num">7,70%</td></tr>
+              <tr class="total-row"><td>Total (18 dias)</td><td class="num">164</td><td class="num">R$ 10,97</td><td class="num">8,79%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="sec-title">Novembro — investimento e CPA por semana</div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Semana</th><th class="num">Invest.</th><th class="num">Contatos</th><th class="num">CPA</th><th class="num">CTR</th></tr></thead>
+            <tbody>
+              <tr><td>01–07/11</td><td class="num">R$ 633,61</td><td class="num">72</td><td class="num">R$ 8,80</td><td class="num">9,85%</td></tr>
+              <tr><td>08–14/11 (mudança em 10/11)</td><td class="num">R$ 1.106,11</td><td class="num">65</td><td class="num">R$ 17,02</td><td class="num">6,66%</td></tr>
+              <tr><td>15–21/11</td><td class="num">R$ 1.262,75</td><td class="num">54</td><td class="num">R$ 23,38</td><td class="num">5,15%</td></tr>
+              <tr><td>22–30/11</td><td class="num">R$ 1.341,88</td><td class="num">69</td><td class="num">R$ 19,45</td><td class="num">4,75%</td></tr>
+              <tr class="total-row"><td>Total (30 dias)</td><td class="num">R$ 4.344,35</td><td class="num">260</td><td class="num">R$ 16,71</td><td class="num">5,82%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="insight-box" style="border-left-color:var(--orange);margin-top:14px;">
+      <h4>📊 Padrão semanal: segunda a quinta concentram o investimento</h4>
+      <p>Com o orçamento de R$ 180, o Google passou a gastar de R$ 200 a R$ 360 nos dias úteis de maior procura (segunda a quinta) e de R$ 40 a R$ 120 de sexta a domingo. O maior dia foi <b>16/11 (segunda)</b>: R$ 359,94 para 10 contatos. Na primeira semana, com orçamento entre R$ 75 e R$ 100, o investimento ficou estável em cerca de R$ 90/dia.</p>
+    </div>
+    <div class="two-col" style="margin-top:4px;">
+      <div class="insight-box good">
+        <h4>✅ Melhores dias</h4>
+        <p><b>08/11:</b> 12 contatos a R$ 6,69 — o menor CPA do mês. <b>03/11:</b> 14 contatos a R$ 7,36. <b>07/11:</b> 8 contatos a R$ 7,49. Depois da mudança, os destaques foram <b>24/11</b> (17 contatos a R$ 14,84) e <b>17/11</b> (16 contatos a R$ 18,93), os dias de maior volume do mês.</p>
+      </div>
+      <div class="insight-box warn">
+        <h4>⚠️ Dias atípicos e feriados</h4>
+        <p><b>15/11 (Proclamação, domingo):</b> 2 contatos por R$ 97,68 (CPA R$ 48,84), o pior do mês. <b>11 e 18/11:</b> 6 contatos cada, a R$ 35,00 e R$ 36,91. <b>02/11 (Finados):</b> normal, 11 contatos a R$ 8,51. <b>20/11 (Consciência Negra)</b> e <b>27/11 (Black Friday)</b>: procura menor, R$ 56,18 e R$ 76,00 investidos, com CPA de R$ 12,48 e R$ 19,00.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: RESULTADOS POR ANÚNCIO E PALAVRA-CHAVE -->
+  <div class="slide" data-label="Anúncios e Palavras-chave">
+    <div class="slide-header">
+      <div class="slide-tag">04 · Estrutura da Campanha</div>
+      <div class="slide-title">Resultados por anúncio e palavra-chave</div>
+      <div class="slide-desc">Os dois anúncios dividiram o investimento meio a meio; as palavras-chave de frase com intenção de consulta seguem as mais eficientes, e "ortopedista goiania" ganhou peso com o orçamento maior</div>
+    </div>
+
+    <div class="sec-title">Anúncios responsivos (RSA) — grupo "Ortopedista geral"</div>
+    <div class="tbl-wrap" style="margin-bottom:20px;">
+      <table class="tbl">
+        <thead>
+          <tr><th>Anúncio</th><th class="num">Invest. Nov</th><th class="num">% da verba</th><th class="num">Cliques</th><th class="num">CTR</th><th class="num">Contatos</th><th class="num">CPA Nov</th><th class="num">CPA Out</th><th>Status vs meta</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>"Joelho, Ombro ou Coluna?" <span class="th-sub">· criado em 06/07</span></td><td class="num">R$ 2.153,33</td><td class="num">49,6%</td><td class="num">548</td><td class="num">6,02%</td><td class="num">137</td><td class="num">R$ 15,72</td><td class="num">R$ 11,41</td><td><span class="badge amber">Acima da meta</span></td></tr>
+          <tr><td>"Dr. Gabriel Cury Ortopedista" <span class="th-sub">· criado em 04/08</span></td><td class="num">R$ 2.191,02</td><td class="num">50,4%</td><td class="num">622</td><td class="num">5,66%</td><td class="num">123</td><td class="num">R$ 17,81</td><td class="num">R$ 10,55</td><td><span class="badge amber">Acima da meta</span></td></tr>
+          <tr class="total-row"><td>Total da campanha</td><td class="num">R$ 4.344,35</td><td class="num">100%</td><td class="num">1.170</td><td class="num">5,82%</td><td class="num">260</td><td class="num">R$ 16,71</td><td class="num">R$ 10,97</td><td><span class="badge red">Meta R$ 12</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-title">Palavras-chave — Novembro vs Outubro</div>
+    <div class="tbl-wrap" style="margin-bottom:20px;">
+      <table class="tbl compact">
+        <thead>
+          <tr><th>Palavra-chave</th><th>Correspondência</th><th class="num">Invest. Nov</th><th class="num">% verba</th><th class="num">CTR</th><th class="num">Contatos Nov</th><th class="num">CPA Nov</th><th class="num">Invest. Out</th><th class="num">Contatos Out</th><th class="num">CPA Out</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ortopedista de coluna</td><td>ampla</td><td class="num">R$ 2.290,64</td><td class="num">52,7%</td><td class="num">5,4%</td><td class="num">133</td><td class="num">R$ 17,22</td><td class="num">R$ 1.164,74</td><td class="num">114</td><td class="num">R$ 10,22</td><td><span class="badge amber">Acima da meta</span></td></tr>
+          <tr><td>ortopedista goiania</td><td>ampla</td><td class="num">R$ 896,20</td><td class="num">20,6%</td><td class="num">6,4%</td><td class="num">48</td><td class="num">R$ 18,67</td><td class="num">R$ 148,87</td><td class="num">10</td><td class="num">R$ 14,89</td><td><span class="badge amber">Acima da meta</span></td></tr>
+          <tr><td>ortopedista de joelho</td><td>ampla</td><td class="num">R$ 283,75</td><td class="num">6,5%</td><td class="num">4,8%</td><td class="num">22</td><td class="num">R$ 12,90</td><td class="num">R$ 74,03</td><td class="num">9</td><td class="num">R$ 8,23</td><td><span class="badge amber">Pouco acima da meta</span></td></tr>
+          <tr><td>marcar consulta ortopedista</td><td>frase</td><td class="num">R$ 262,22</td><td class="num">6,0%</td><td class="num">17,7%</td><td class="num">16</td><td class="num">R$ 16,39</td><td class="num">R$ 24,54</td><td class="num">2</td><td class="num">R$ 12,27</td><td><span class="badge amber">Acima da meta</span></td></tr>
+          <tr><td>medico ortopedista particular</td><td>ampla</td><td class="num">R$ 212,89</td><td class="num">4,9%</td><td class="num">4,7%</td><td class="num">10</td><td class="num">R$ 21,29</td><td class="num">R$ 264,20</td><td class="num">19</td><td class="num">R$ 13,91</td><td><span class="badge red">Bem acima da meta</span></td></tr>
+          <tr><td>consulta ortopedista</td><td>frase</td><td class="num">R$ 128,91</td><td class="num">3,0%</td><td class="num">11,8%</td><td class="num">13</td><td class="num">R$ 9,92</td><td class="num">R$ 18,34</td><td class="num">2</td><td class="num">R$ 9,17</td><td><span class="badge green">Dentro da meta</span></td></tr>
+          <tr><td>Ortopedista em Goiânia</td><td>ampla</td><td class="num">R$ 117,41</td><td class="num">2,7%</td><td class="num">5,1%</td><td class="num">5</td><td class="num">R$ 23,48</td><td class="num">R$ 22,77</td><td class="num">3</td><td class="num">R$ 7,59</td><td><span class="badge red">Bem acima da meta</span></td></tr>
+          <tr><td>agendar consulta ortopedista</td><td>frase</td><td class="num">R$ 95,39</td><td class="num">2,2%</td><td class="num">63,9%</td><td class="num">10</td><td class="num">R$ 9,54</td><td class="num">R$ 41,39</td><td class="num">4</td><td class="num">R$ 10,35</td><td><span class="badge green">Dentro da meta</span></td></tr>
+          <tr><td>ortopedista goiânia (com acento)</td><td>ampla</td><td class="num">R$ 32,66</td><td class="num">0,8%</td><td class="num">4,4%</td><td class="num">2</td><td class="num">R$ 16,33</td><td class="num">R$ 3,19</td><td class="num">0</td><td class="num">—</td><td><span class="badge orange">Volume baixo</span></td></tr>
+          <tr><td>ortopedista perto de mim</td><td>frase</td><td class="num">R$ 24,29</td><td class="num">0,6%</td><td class="num">9,1%</td><td class="num">1</td><td class="num">R$ 24,29</td><td class="num">R$ 0,00</td><td class="num">0</td><td class="num">—</td><td><span class="badge orange">Volume baixo</span></td></tr>
+          <tr class="total-row"><td>Total da campanha</td><td></td><td class="num">R$ 4.344,35</td><td class="num">100%</td><td class="num">5,82%</td><td class="num">260</td><td class="num">R$ 16,71</td><td class="num">R$ 1.799,61</td><td class="num">164</td><td class="num">R$ 10,97</td><td><span class="badge red">Meta R$ 12</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-title">Termos de busca com maior investimento (o que as pessoas digitaram no Google)</div>
+    <div class="tbl-wrap" style="margin-bottom:16px;">
+      <table class="tbl compact">
+        <thead>
+          <tr><th>Termo de busca</th><th class="num">Invest.</th><th class="num">Cliques</th><th class="num">Contatos</th><th class="num">CPA</th><th>Leitura</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ortopedista goiania</td><td class="num">R$ 368,55</td><td class="num">51</td><td class="num">14</td><td class="num">R$ 26,33</td><td><span class="badge amber">Clique caro (R$ 7,23)</span></td></tr>
+          <tr><td>ortopedista</td><td class="num">R$ 125,93</td><td class="num">21</td><td class="num">5</td><td class="num">R$ 25,19</td><td><span class="badge amber">Genérico</span></td></tr>
+          <tr><td>marcar consulta ortopedista</td><td class="num">R$ 107,18</td><td class="num">27</td><td class="num">11</td><td class="num">R$ 9,74</td><td><span class="badge green">Intenção de consulta</span></td></tr>
+          <tr><td>consulta com ortopedista</td><td class="num">R$ 105,44</td><td class="num">27</td><td class="num">10</td><td class="num">R$ 10,54</td><td><span class="badge green">Intenção de consulta</span></td></tr>
+          <tr><td>ortopedista mais próximo de mim</td><td class="num">R$ 98,63</td><td class="num">31</td><td class="num">11</td><td class="num">R$ 8,97</td><td><span class="badge green">Busca local</span></td></tr>
+          <tr><td>agendar consulta ortopedista</td><td class="num">R$ 95,39</td><td class="num">23</td><td class="num">10</td><td class="num">R$ 9,54</td><td><span class="badge green">Intenção de consulta</span></td></tr>
+          <tr><td>consulta ortopedista</td><td class="num">R$ 49,65</td><td class="num">12</td><td class="num">8</td><td class="num">R$ 6,21</td><td><span class="badge green">Intenção de consulta</span></td></tr>
+          <tr><td>ortopedista mais próximo</td><td class="num">R$ 44,78</td><td class="num">14</td><td class="num">6</td><td class="num">R$ 7,46</td><td><span class="badge green">Busca local</span></td></tr>
+          <tr><td>centro medico campinas goiania</td><td class="num">R$ 26,46</td><td class="num">4</td><td class="num">1</td><td class="num">R$ 26,46</td><td><span class="badge red">Busca por outra clínica</span></td></tr>
+          <tr><td>cot goiania</td><td class="num">R$ 21,28</td><td class="num">5</td><td class="num">0</td><td class="num">—</td><td><span class="badge red">Busca por outra clínica</span></td></tr>
+          <tr><td>ortopedista trindade</td><td class="num">R$ 20,65</td><td class="num">3</td><td class="num">0</td><td class="num">—</td><td><span class="badge red">Outra cidade</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two-col">
+      <div class="insight-box good">
+        <h4>✅ Leitura por anúncio e palavra-chave</h4>
+        <p><b>Melhor CPA:</b> o anúncio "Joelho, Ombro ou Coluna?" (R$ 15,72, 137 contatos). <b>Mais eficientes:</b> as palavras de frase "agendar consulta ortopedista" (R$ 9,54) e "consulta ortopedista" (R$ 9,92), as duas dentro da meta. Os termos com intenção de consulta ou busca local ("marcar/agendar consulta", "mais próximo de mim") custaram entre R$ 6,21 e R$ 10,54 por contato.</p>
+      </div>
+      <div class="insight-box warn">
+        <h4>⚠️ Pontos de atenção</h4>
+        <p>"ortopedista goiania" passou de R$ 148,87 para R$ 896,20 de investimento, com CPA de R$ 18,67, e "ortopedista de coluna" segue com 52,7% da verba e Índice de Qualidade 3/10. Apareceram buscas por outras clínicas (COT, Centro Médico Campinas, Samaritano) e por outra cidade (Trindade). 93,8% do investimento veio de celular; o desktop teve 12 contatos a R$ 21,96.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: DIAGNÓSTICO + O QUE FOI FEITO -->
+  <div class="slide" data-label="Diagnóstico">
+    <div class="slide-header">
+      <div class="slide-tag">05 · Diagnóstico</div>
+      <div class="slide-title">O que foi feito, o que funcionou e o que ajustar</div>
+    </div>
+
+    <div class="sec-title">O que foi feito em Novembro</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">04/11</div>
+        <div class="tl-title">Orçamento R$ 100 → R$ 81</div>
+        <p>Ajuste para fechar o mês dentro do teto de R$ 2.500 com 30 dias de veiculação.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">09/11</div>
+        <div class="tl-title">Orçamento R$ 81 → R$ 75</div>
+        <p>Margem de segurança: até ali, R$ 757,68 investidos e 86 contatos a R$ 8,81.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">10/11</div>
+        <div class="tl-title">Ajustes de configuração</div>
+        <p>Desativadas a rede de parceiros de pesquisa e a automação de textos (AI Max).</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">10/11</div>
+        <div class="tl-title">CPA alvo R$ 10,81 + orçamento R$ 180</div>
+        <p>Recomendação do Google aplicada: lance com CPA alvo e orçamento diário ampliado de R$ 75 para R$ 180.</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="sec-title">✅ O que funcionou</div>
+        <div class="insight-box good">
+          <h4>Primeiros 9 dias: R$ 8,55 por contato</h4>
+          <p>De 01 a 09/11, 94 contatos com R$ 803,91 investidos — o melhor patamar de custo da conta em 2026, confirmando que a estrutura limpa em Outubro (negativas, palavras de frase, site novo) funciona.</p>
+        </div>
+        <div class="insight-box good">
+          <h4>260 contatos e presença nos leilões quase dobrada</h4>
+          <p>O maior volume mensal desde janeiro, com a campanha aparecendo em 24,2% das buscas possíveis (12,9% em Outubro).</p>
+        </div>
+        <div class="insight-box good">
+          <h4>Palavras de frase com intenção de consulta</h4>
+          <p>As 4 palavras de frase somaram 40 contatos a R$ 12,77 — com destaque para "agendar consulta" e "consulta ortopedista", abaixo de R$ 10.</p>
+        </div>
+      </div>
+      <div>
+        <div class="sec-title">⚠️ O que ajustar</div>
+        <div class="insight-box bad">
+          <h4>Investimento 73,8% acima do teto</h4>
+          <p>O orçamento diário de R$ 180 (desde 10/11) levou o mês a R$ 4.344,35, contra o teto de R$ 2.500. O orçamento segue em R$ 180 no início de dezembro; mantido assim, o mês passaria de R$ 5.500. A correção para cerca de R$ 80/dia é a prioridade.</p>
+        </div>
+        <div class="insight-box warn">
+          <h4>Mais verba, contato mais caro</h4>
+          <p>Com o orçamento ampliado, o Google disputou buscas mais amplas ("ortopedista", "ortopedista goiania", outras clínicas): CTR caiu de 10,1% para 5,2% e o CPA foi de R$ 8,55 para R$ 21,33. O CPA alvo de R$ 10,81 não segurou o custo nesse volume.</p>
+        </div>
+        <div class="insight-box warn">
+          <h4>Índice de Qualidade baixo nas principais palavras</h4>
+          <p>"ortopedista de coluna" e "ortopedista goiania" (73% da verba) têm Índice de Qualidade 3/10; 71,6% das exibições perdidas são por classificação.</p>
+        </div>
+        <div class="insight-box warn">
+          <h4>Resultado comercial em consolidação</h4>
+          <p>Resultado comercial de novembro: em consolidação — será incorporado em uma atualização deste relatório. Os 260 contatos são cliques no botão de agendamento e ligações, não consultas confirmadas.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: PLANO DE AÇÃO DEZEMBRO -->
+  <div class="slide" data-label="Plano de Ação">
+    <div class="slide-header">
+      <div class="slide-tag">06 · Próximos Passos</div>
+      <div class="slide-title">Plano de ação — Dezembro 2026</div>
+      <div class="slide-desc">Dezembro tem 31 dias e procura menor entre Natal e Ano Novo; o foco é voltar ao teto de R$ 2.500 e recuperar o custo por contato dos primeiros dias de novembro</div>
+    </div>
+    <div class="two-col">
+      <div>
+        <div class="sec-title">Ações propostas</div>
+        <div class="insight-box" style="border-left-color:var(--orange);">
+          <h4>1. Orçamento diário de volta para ~R$ 80</h4>
+          <p>R$ 2.500 ÷ 31 dias ≈ R$ 80,65/dia. Acompanhar o acumulado semanalmente (o Google pode gastar até 2x o orçamento num dia). Se o Dr. Gabriel quiser manter o volume de novembro, o teto precisa ser revisto em conjunto — com a ressalva de que o contato adicional saiu a cerca de R$ 21.</p>
+        </div>
+        <div class="insight-box" style="border-left-color:var(--orange);">
+          <h4>2. Revisar o CPA alvo de R$ 10,81</h4>
+          <p>Com orçamento menor, avaliar manter o CPA alvo ou voltar ao lance sem alvo usado até 09/11 (quando o CPA real ficou em R$ 8,55). Decisão após 7 dias de dado com o orçamento corrigido.</p>
+        </div>
+        <div class="insight-box" style="border-left-color:var(--orange);">
+          <h4>3. Negativar outras clínicas e outras cidades</h4>
+          <p>Incluir como negativas "cot", "centro medico campinas", "samaritano", "trindade" e demais termos de concorrentes/cidades vizinhas encontrados na revisão quinzenal.</p>
+        </div>
+        <div class="insight-box" style="border-left-color:var(--orange);">
+          <h4>4. Priorizar as palavras de frase</h4>
+          <p>"agendar consulta" e "consulta ortopedista" ficaram abaixo de R$ 10. Avaliar migrar "ortopedista goiania" e "ortopedista de coluna" para correspondência de frase para reduzir buscas genéricas.</p>
+        </div>
+        <div class="insight-box" style="border-left-color:var(--orange);">
+          <h4>5. Consolidar o resultado comercial</h4>
+          <p>Receber a lista de pacientes de Outubro e Novembro (consulta R$ 500 / infiltração R$ 1.750) para calcular ROI e CAC e avaliar se o volume extra de novembro trouxe consultas.</p>
+        </div>
+      </div>
+      <div>
+        <div class="sec-title">Rotação de anúncios (RSA)</div>
+        <div class="insight-box warn">
+          <h4>Os dois anúncios ficaram acima da meta — testar um terceiro</h4>
+          <p>"Joelho, Ombro ou Coluna?" teve CPA de R$ 15,72 e CTR de 6,02%; "Dr. Gabriel Cury Ortopedista", R$ 17,81 e 5,66%. A queda veio junto com a mudança de orçamento, não de um anúncio específico. A sugestão é criar uma terceira versão com foco em "consulta" e "coluna", que também ajuda o Índice de Qualidade de "ortopedista de coluna".</p>
+        </div>
+        <div class="sec-title" style="margin-top:8px;">Organização da conta (manual)</div>
+        <div class="insight-box">
+          <h4>Sitelinks e conversões</h4>
+          <p>Remover os sitelinks do nível da conta que ainda apontam para o site antigo; rebaixar "Whatsapp ivepem" e "Android installs" para conversões secundárias; conferir no site se os botões de WhatsApp disparam a conversão "Botão Agendar".</p>
+        </div>
+      </div>
+    </div>
+    <div class="notas">
+      <div class="notas-title">Nota do Gestor</div>
+      <p>Novembro fechou com 260 contatos (+58,5% vs Outubro) e R$ 4.344,35 investidos, acima do teto de R$ 2.500. Os primeiros 9 dias mostraram o potencial da conta — R$ 8,55 por contato —, e a partir de 10/11 o orçamento diário de R$ 180 trouxe mais volume, mas com contato a R$ 21,33. Para Dezembro: orçamento de volta a cerca de R$ 80/dia, revisão do CPA alvo, negativação de outras clínicas e cidades, e foco nas palavras de frase com intenção de consulta. Assim que o resultado comercial de Outubro e Novembro chegar, o relatório ganha ROI e CAC.</p>
+    </div>
+  </div>
+
+</div>
+
+<div id="nav">
+  <button class="nav-btn" id="btn-prev">&#8592;</button>
+  <div id="nav-center"><div id="slide-label"></div><div id="nav-track"></div></div>
+  <button class="nav-btn" id="btn-next">&#8594;</button>
+</div>
+<script>
+  const slides=document.querySelectorAll('.slide'),slideLabels=Array.from(slides).map(s=>s.dataset.label||''),total=slides.length;
+  let cur=0;
+  const track=document.getElementById('nav-track'),slideLabel=document.getElementById('slide-label'),pb=document.getElementById('progress-bar');
+  slideLabels.forEach((_,i)=>{const d=document.createElement('div');d.className='dot'+(i===0?' active':'');d.addEventListener('click',()=>go(i));track.appendChild(d);});
+  function go(n){slides[cur].classList.remove('active');track.children[cur].classList.remove('active');cur=(n+total)%total;slides[cur].classList.add('active');track.children[cur].classList.add('active');slideLabel.textContent=slideLabels[cur];pb.style.width=((cur+1)/total*100)+'%';}
+  document.getElementById('btn-prev').addEventListener('click',()=>go(cur-1));
+  document.getElementById('btn-next').addEventListener('click',()=>go(cur+1));
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown')go(cur+1);if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(cur-1);});
+  let tx=0;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;});document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)go(dx<0?cur+1:cur-1);});
+  go(0);
+</script>
+</body>
+</html>
